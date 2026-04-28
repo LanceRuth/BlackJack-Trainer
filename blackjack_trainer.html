@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Blackjack Trainer</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at center, #147a4d 0%, #06452d 70%);
+      color: white;
+      text-align: center;
+    }
+
+    .app {
+      max-width: 1050px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 10px 0 4px;
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      margin-top: 8px;
+      color: #f4d35e;
+    }
+
+    h3 {
+      color: #f4d35e;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      margin-bottom: 12px;
+      color: #d8f7e6;
+      font-size: 0.95rem;
+    }
+
+    .rules {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .menu-card {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 16px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .guide-box {
+      background: rgba(0,0,0,0.28);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .strategy-img {
+      width: 100%;
+      max-width: 900px;
+      border-radius: 12px;
+      margin-top: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      background: white;
+    }
+
+    .table {
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,0.06), rgba(0,0,0,0.18)),
+        #0a5c3b;
+      border: 10px solid #3b2314;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      min-height: 500px;
+    }
+
+    .hand-area {
+      margin: 18px 0;
+    }
+
+    .label {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      color: #f4d35e;
+    }
+
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      min-height: 120px;
+      flex-wrap: wrap;
+    }
+
+    .small-cards {
+      min-height: 90px;
+    }
+
+    .card {
+      width: 82px;
+      height: 116px;
+      background: white;
+      color: black;
+      border-radius: 9px;
+      border: 2px solid #ddd;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+      position: relative;
+      font-weight: bold;
+    }
+
+    .card .top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 1.1rem;
+      line-height: 1.05rem;
+    }
+
+    .card .center {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      right: 0;
+      font-size: 2.2rem;
+    }
+
+    .card .bottom {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 1.1rem;
+      line-height: 1.05rem;
+      transform: rotate(180deg);
+    }
+
+    .red {
+      color: #c1121f;
+    }
+
+    .black {
+      color: #111;
+    }
+
+    .total {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #e8fff2;
+    }
+
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: #f4d35e;
+      color: #111;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    }
+
+    button:hover {
+      background: #ffe277;
+    }
+
+    .home-btn {
+      width: 280px;
+      max-width: 90%;
+      font-size: 1.1rem;
+      margin: 8px;
+    }
+
+    .back-btn {
+      background: white;
+    }
+
+    .danger-btn {
+      background: #ffb3b3;
+    }
+
+    input, select {
+      font-size: 1rem;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      margin: 6px;
+      text-align: center;
+    }
+
+    .result {
+      min-height: 56px;
+      margin-top: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+
+    .correct {
+      color: #90ee90;
+    }
+
+    .wrong {
+      color: #ffb3b3;
+    }
+
+    .stats {
+      margin-top: 12px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 1rem;
+    }
+
+    .small-note {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #d9f7e6;
+    }
+
+    .big-card-area {
+      display: flex;
+      justify-content: center;
+      min-height: 140px;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .shoe-box {
+      width: 90px;
+      height: 260px;
+      border: 4px solid white;
+      border-radius: 14px;
+      margin: 16px auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.15);
+    }
+
+    .shoe-fill {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: #f4d35e;
+      transition: height 0.3s ease;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        width: 66px;
+        height: 94px;
+      }
+
+      .card .center {
+        top: 31px;
+        font-size: 1.8rem;
+      }
+
+      .card .top,
+      .card .bottom {
+        font-size: 0.95rem;
+      }
+
+      button {
+        width: 45%;
+        padding: 13px 8px;
+      }
+
+      .home-btn {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Blackjack Trainer</h1>
+
+    <div class="subtitle">
+      Basic strategy, card counting, true count, and bet sizing practice.
+    </div>
+
+    <div class="rules">
+      Rules: DAS allowed • Dealer hits soft 17 • No surrender • Insurance/even money: never take
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="homeScreen" class="screen active">
+      <div class="menu-card">
+        <h2>Home</h2>
+        <button class="home-btn" onclick="ShowScreen('strategyMenu')">Strategy Practice</button>
+        <button class="home-btn" onclick="ShowScreen('countingMenu')">Counting Practice</button>
+        <button class="home-btn" onclick="ShowScreen('learnScreen')">Understanding Strategy & Counting</button>
+        <button class="home-btn" onclick="ShowScreen('betSizingScreen')">Bet Sizing Practice</button>
+      </div>
+    </div>
+
+    <!-- LEARNING SCREEN -->
+    <div id="learnScreen" class="screen">
+      <div class="menu-card">
+        <h2>Understanding Perfect Strategy & Card Counting</h2>
+
+        <div class="guide-box">
+          <h3>Perfect Basic Strategy</h3>
+          <p>
+            Basic strategy is the mathematically best move for every player hand against every dealer up-card.
+            It tells you when to hit, stand, double, or split based on long-term expected value.
+          </p>
+          <p>
+            This trainer uses these rules: double after split is allowed, dealer hits soft 17,
+            surrender is not allowed, and insurance should never be taken.
+          </p>
+          <p>
+            Always check the hand in this order: pairs first, soft totals second, hard totals third.
+          </p>
+        </div>
+
+        <div class="guide-box">
+          <h3>Card Counting</h3>
+          <p>
+            This app uses the Hi-Lo count. Cards 2 through 6 are worth +1, cards 7 through 9 are worth 0,
+            and 10, J, Q, K, and A are worth -1.
+          </p>
+          <p>
+            A positive running count usually means more high cards are left in the shoe.
+            More high cards are good for the player because they increase blackjack chances,
+            dealer bust chances, and double-down value.
+          </p>
+        </div>
+
+        <div class="guide-box">
+          <h3>Running Count vs. True Count</h3>
+          <p>
+            The running count is the count total as cards come out. The true count adjusts that number
+            based on how many decks are left.
+          </p>
+          <p><strong>True Count = Running Count ÷ Decks Remaining</strong></p>
+          <p>
+            Example: if the running count is +8 and about 4 decks remain, the true count is +2.
+          </p>
+        </div>
+
+        <div class="guide-box">
+          <h3>Bet Sizing</h3>
+          <p>
+            A higher true count usually means the player has a stronger edge, so the player can increase the bet.
+            A simple training spread is minimum bet below +1, then increase as the true count rises.
+          </p>
+        </div>
+
+        <h2>Strategy Reference Chart</h2>
+        <img src="BJA_Basic_Strategy.jpg" class="strategy-img" alt="Blackjack basic strategy chart">
+
+        <div class="controls">
+          <button class="back-btn" onclick="ShowScreen('homeScreen')">Back Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRATEGY MENU -->
+    <div id="strategyMenu" class="screen">
+      <div class="menu-card">
+        <h2>Strategy Practice</h2>
+
+        <button class="home-btn" onclick="StartStrategyMode('normal')">Normal Play</button>
+        <button class="home-btn" onclick="StartStrategyMode('pair')">Pair Splitting</button>
+        <button class="home-btn" onclick="StartStrategyMode('soft')">Soft Totals</button>
+        <button class="home-btn" onclick="StartStrategyMode('hard')">Hard Totals</button>
+
+        <div class="controls">
+          <button class="back-btn" onclick="ShowScreen('homeScreen')">Back Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRATEGY GAME -->
+    <div id="strategyGame" class="screen">
+      <h2 id="strategyTitle">Strategy Practice</h2>
+
+      <div class="table">
+        <div class="hand-area">
+          <div class="label">DEALER HAND</div>
+          <div id="dealerCards" class="cards"></div>
+          <div id="dealerTotal" class="total"></div>
+        </div>
+
+        <div class="hand-area">
+          <div class="label">PLAYER HAND</div>
+          <div id="playerCards" class="cards"></div>
+          <div id="playerTotal" class="total"></div>
+        </div>
+
+        <div class="controls">
+          <button onclick="CheckStrategyAnswer('H')">Hit</button>
+          <button onclick="CheckStrategyAnswer('S')">Stand</button>
+          <button onclick="CheckStrategyAnswer('D')">Double</button>
+          <button onclick="CheckStrategyAnswer('P')">Split</button>
+        </div>
+
+        <div id="strategyResult" class="result"></div>
+
+        <div class="controls">
+          <button onclick="NewStrategyHand()">New Hand</button>
+          <button class="back-btn" onclick="ShowScreen('strategyMenu')">Back</button>
+        </div>
+
+        <div class="stats">
+          Correct: <span id="strategyCorrect">0</span> |
+          Wrong: <span id="strategyWrong">0</span> |
+          Accuracy: <span id="strategyAccuracy">0%</span>
+        </div>
+
+        <div class="small-note">
+          D = Double if allowed, otherwise hit. DAS is allowed. Surrender is ignored.
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNTING MENU -->
+    <div id="countingMenu" class="screen">
+      <div class="menu-card">
+        <h2>Counting Practice</h2>
+
+        <button class="home-btn" onclick="ShowScreen('infiniteCountScreen')">Infinite Count</button>
+        <button class="home-btn" onclick="StartCountingBlackjack()">Normal Play</button>
+
+        <div class="controls">
+          <button class="back-btn" onclick="ShowScreen('homeScreen')">Back Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFINITE COUNT -->
+    <div id="infiniteCountScreen" class="screen">
+      <h2>Infinite Count</h2>
+
+      <div class="table">
+        <div class="menu-card">
+          <label>Cards to deal:</label>
+          <input id="infiniteCardAmount" type="number" value="20" min="1" max="416" />
+
+          <label>Speed:</label>
+          <select id="infiniteSpeed">
+            <option value="1600">Beginner</option>
+            <option value="1000">Intermediate</option>
+            <option value="600">Advanced</option>
+            <option value="300">Pro</option>
+          </select>
+
+          <div class="controls">
+            <button onclick="StartInfiniteCount()">Start</button>
+            <button class="danger-btn" onclick="ResetInfiniteCount()">Reset</button>
+            <button class="back-btn" onclick="ShowScreen('countingMenu')">Back</button>
+          </div>
+        </div>
+
+        <div class="label">CURRENT CARD</div>
+        <div id="infiniteCurrentCard" class="big-card-area"></div>
+
+        <div class="label">RECENT CARDS</div>
+        <div id="infiniteRecentCards" class="cards small-cards"></div>
+
+        <div class="stats">
+          Cards Dealt: <span id="infiniteCardsDealt">0</span>
+        </div>
+
+        <div class="controls">
+          <input id="infiniteGuess" type="number" placeholder="Final count" />
+          <button onclick="CheckInfiniteCount()">Check Count</button>
+        </div>
+
+        <div id="infiniteResult" class="result"></div>
+      </div>
+    </div>
+
+    <!-- COUNTING NORMAL PLAY -->
+    <div id="countingBlackjackScreen" class="screen">
+      <h2>Counting Normal Play</h2>
+
+      <div class="table">
+        <div class="menu-card">
+          <label>Speed:</label>
+          <select id="countingPlaySpeed">
+            <option value="1600">Beginner</option>
+            <option value="1000">Intermediate</option>
+            <option value="600">Advanced</option>
+            <option value="300">Pro</option>
+          </select>
+
+          <div class="controls">
+            <button onclick="DealCountingRound()">Deal Round</button>
+            <button onclick="AskRunningCount()">Ask Count Now</button>
+            <button class="danger-btn" onclick="ResetCountingShoe()">Reset Shoe</button>
+            <button class="back-btn" onclick="ShowScreen('countingMenu')">Back</button>
+          </div>
+        </div>
+
+        <div class="hand-area">
+          <div class="label">DEALER HAND</div>
+          <div id="countDealerCards" class="cards"></div>
+        </div>
+
+        <div class="hand-area">
+          <div class="label">PLAYER HAND</div>
+          <div id="countPlayerCards" class="cards"></div>
+        </div>
+
+        <div class="stats">
+          Shoe: 8 decks |
+          Cards Remaining: <span id="cardsRemaining">416</span> |
+          Rounds: <span id="countRounds">0</span>
+        </div>
+
+        <div id="countQuestionBox" class="menu-card" style="display:none;">
+          <h2>What is the current running count?</h2>
+          <input id="runningCountGuess" type="number" placeholder="Count" />
+          <button onclick="CheckRunningCount()">Submit Count</button>
+        </div>
+
+        <div id="countingPlayResult" class="result"></div>
+
+        <div class="stats">
+          Count Questions Correct: <span id="countCorrect">0</span> |
+          Wrong: <span id="countWrong">0</span>
+        </div>
+
+        <div class="small-note">
+          Hi-Lo: 2–6 = +1, 7–9 = 0, 10-A = -1.
+        </div>
+      </div>
+    </div>
+
+    <!-- BET SIZING PRACTICE -->
+    <div id="betSizingScreen" class="screen">
+      <h2>Bet Sizing Practice</h2>
+
+      <div class="table">
+
+        <div class="guide-box">
+          <h3>Simple Bet Sizing Guide</h3>
+          <p>True Count below +1: 1 unit / minimum bet</p>
+          <p>True Count +1: 2 units</p>
+          <p>True Count +2: 4 units</p>
+          <p>True Count +3: 6 units</p>
+          <p>True Count +4 or higher: 8+ units</p>
+        </div>
+
+        <div class="label">SHOE REMAINING</div>
+        <div class="shoe-box">
+          <div id="betShoeFill" class="shoe-fill" style="height:100%;"></div>
+        </div>
+
+        <div class="stats">
+          Running Count: <span id="betRunningCount">0</span> |
+          Cards Remaining: <span id="betCardsRemaining">416</span> |
+          Estimated Decks Remaining: <span id="betDecksRemaining">8.00</span>
+        </div>
+
+        <div class="hand-area">
+          <div class="label">DEALER HAND</div>
+          <div id="betDealerCards" class="cards"></div>
+        </div>
+
+        <div class="hand-area">
+          <div class="label">PLAYER HAND</div>
+          <div id="betPlayerCards" class="cards"></div>
+        </div>
+
+      	<div class="menu-card">
+          <label>Decks:</label>
+          <select id="betDeckAmount">
+            <option value="2">2 Decks</option>
+            <option value="3">3 Decks</option>
+            <option value="4">4 Decks</option>
+            <option value="5">5 Decks</option>
+            <option value="6">6 Decks</option>
+            <option value="7">7 Decks</option>
+            <option value="8" selected>8 Decks</option>
+          </select>
+
+          <label>Speed:</label>
+          <select id="betSpeed">
+            <option value="1600">Beginner</option>
+            <option value="1000">Intermediate</option>
+            <option value="600">Advanced</option>
+            <option value="300">Pro</option>
+          </select>
+
+          <div class="controls">
+            <button onclick="StartBetSizingShoe()">Start New Shoe</button>
+            <button onclick="DealBetSizingRound()">Deal Round</button>
+            <button onclick="AskBetTrueCount()">Check True Count</button>
+            <button class="back-btn" onclick="ShowScreen('homeScreen')">Back Home</button>
+          </div>
+        </div>
+
+        <div id="trueCountBox" class="menu-card" style="display:none;">
+          <h2>What is the true count?</h2>
+          <input id="trueCountGuess" type="number" step="0.01" placeholder="True count" />
+          <button onclick="CheckBetTrueCount()">Submit</button>
+        </div>
+
+        <div id="betSizingResult" class="result"></div>
+
+        <div class="small-note">
+          Your true count answer is marked correct if it is within 0.25 of the actual true count.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sStrategyMode = "normal";
+    let vPlayerHand = [];
+    let vDealerHand = [];
+    let sCorrectMove = "";
+    let bStrategyAnswered = false;
+
+    let nStrategyCorrect = 0;
+    let nStrategyWrong = 0;
+
+    let nInfiniteRunningCount = 0;
+    let nInfiniteCardsDealt = 0;
+    let nInfiniteTargetCards = 20;
+    let bInfiniteRunning = false;
+    let vInfiniteRecentCards = [];
+
+    let vCountingShoe = [];
+    let nCountingRunningCount = 0;
+    let nCountingRounds = 0;
+    let nCountCorrect = 0;
+    let nCountWrong = 0;
+
+    let vBetShoe = [];
+    let nBetRunningCount = 0;
+    let nBetDeckAmount = 8;
+
+    const vSuits = ["♠", "♥", "♦", "♣"];
+    const vDeckRanks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+    function ShowScreen(sScreenId) {
+      const vScreens = document.querySelectorAll(".screen");
+
+      for (let oScreen of vScreens) {
+        oScreen.classList.remove("active");
+      }
+
+      document.getElementById(sScreenId).classList.add("active");
+    }
+
+    function RandomCard() {
+      const sRank = vDeckRanks[Math.floor(Math.random() * vDeckRanks.length)];
+      const sSuit = vSuits[Math.floor(Math.random() * vSuits.length)];
+
+      return {
+        rank: sRank,
+        suit: sSuit
+      };
+    }
+
+    function CreateFullShoe(nDecks) {
+      let vShoe = [];
+
+      for (let iDeck = 0; iDeck < nDecks; iDeck++) {
+        for (let sSuit of vSuits) {
+          for (let sRank of vDeckRanks) {
+            vShoe.push({
+              rank: sRank,
+              suit: sSuit
+            });
+          }
+        }
+      }
+
+      return Shuffle(vShoe);
+    }
+
+    function Shuffle(vArray) {
+      for (let i = vArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const oTemp = vArray[i];
+        vArray[i] = vArray[j];
+        vArray[j] = oTemp;
+      }
+
+      return vArray;
+    }
+
+    function DrawFromShoe() {
+      if (vCountingShoe.length === 0) {
+        ResetCountingShoe();
+      }
+
+      return vCountingShoe.pop();
+    }
+
+    function CardValue(oCard) {
+      if (oCard.rank === "A") {
+        return 11;
+      }
+
+      if (["J", "Q", "K"].includes(oCard.rank)) {
+        return 10;
+      }
+
+      return Number(oCard.rank);
+    }
+
+    function RankStrategyValue(oCard) {
+      if (["J", "Q", "K"].includes(oCard.rank)) {
+        return 10;
+      }
+
+      if (oCard.rank === "A") {
+        return 11;
+      }
+
+      return Number(oCard.rank);
+    }
+
+    function CountValue(oCard) {
+      if (["2", "3", "4", "5", "6"].includes(oCard.rank)) {
+        return 1;
+      }
+
+      if (["10", "J", "Q", "K", "A"].includes(oCard.rank)) {
+        return -1;
+      }
+
+      return 0;
+    }
+
+    function HandTotal(vHand) {
+      let nTotal = 0;
+      let nAces = 0;
+
+      for (let oCard of vHand) {
+        nTotal += CardValue(oCard);
+
+        if (oCard.rank === "A") {
+          nAces++;
+        }
+      }
+
+      while (nTotal > 21 && nAces > 0) {
+        nTotal -= 10;
+        nAces--;
+      }
+
+      return nTotal;
+    }
+
+    function IsSoftHand(vHand) {
+      let nTotal = 0;
+      let nAces = 0;
+
+      for (let oCard of vHand) {
+        nTotal += CardValue(oCard);
+
+        if (oCard.rank === "A") {
+          nAces++;
+        }
+      }
+
+      while (nTotal > 21 && nAces > 0) {
+        nTotal -= 10;
+        nAces--;
+      }
+
+      return nAces > 0;
+    }
+
+    function IsPair(vHand) {
+      if (vHand.length !== 2) {
+        return false;
+      }
+
+      return RankStrategyValue(vHand[0]) === RankStrategyValue(vHand[1]);
+    }
+
+    function MakeCardHTML(oCard) {
+      const sColorClass = ["♥", "♦"].includes(oCard.suit) ? "red" : "black";
+      const sText = oCard.rank + "<br>" + oCard.suit;
+
+      return `
+        <div class="card ${sColorClass}">
+          <div class="top">${sText}</div>
+          <div class="center">${oCard.suit}</div>
+          <div class="bottom">${sText}</div>
+        </div>
+      `;
+    }
+
+    function StartStrategyMode(sMode) {
+      sStrategyMode = sMode;
+      nStrategyCorrect = 0;
+      nStrategyWrong = 0;
+
+      document.getElementById("strategyCorrect").textContent = "0";
+      document.getElementById("strategyWrong").textContent = "0";
+      document.getElementById("strategyAccuracy").textContent = "0%";
+
+      if (sMode === "normal") {
+        document.getElementById("strategyTitle").textContent = "Strategy Practice: Normal Play";
+      } else if (sMode === "pair") {
+        document.getElementById("strategyTitle").textContent = "Strategy Practice: Pair Splitting";
+      } else if (sMode === "soft") {
+        document.getElementById("strategyTitle").textContent = "Strategy Practice: Soft Totals";
+      } else if (sMode === "hard") {
+        document.getElementById("strategyTitle").textContent = "Strategy Practice: Hard Totals";
+      }
+
+      ShowScreen("strategyGame");
+      NewStrategyHand();
+    }
+
+    function NewStrategyHand() {
+      bStrategyAnswered = false;
+
+      document.getElementById("strategyResult").textContent = "";
+      document.getElementById("strategyResult").className = "result";
+
+      vDealerHand = [RandomCard()];
+
+      if (sStrategyMode === "pair") {
+        vPlayerHand = GeneratePairHand();
+      } else if (sStrategyMode === "soft") {
+        vPlayerHand = GenerateSoftHand();
+      } else if (sStrategyMode === "hard") {
+        vPlayerHand = GenerateHardHand();
+      } else {
+        vPlayerHand = GenerateNormalHand();
+      }
+
+      sCorrectMove = GetCorrectMove(vPlayerHand, vDealerHand[0]);
+
+      RenderStrategyHands();
+    }
+
+    function GenerateNormalHand() {
+      let vHand = [RandomCard(), RandomCard()];
+
+      while (HandTotal(vHand) > 21) {
+        vHand = [RandomCard(), RandomCard()];
+      }
+
+      return vHand;
+    }
+
+    function GeneratePairHand() {
+      const sRank = vDeckRanks[Math.floor(Math.random() * vDeckRanks.length)];
+
+      return [
+        {
+          rank: sRank,
+          suit: vSuits[Math.floor(Math.random() * vSuits.length)]
+        },
+        {
+          rank: sRank,
+          suit: vSuits[Math.floor(Math.random() * vSuits.length)]
+        }
+      ];
+    }
+
+    function GenerateSoftHand() {
+      const vSoftRanks = ["2", "3", "4", "5", "6", "7", "8", "9"];
+      const sRank = vSoftRanks[Math.floor(Math.random() * vSoftRanks.length)];
+
+      return [
+        {
+          rank: "A",
+          suit: vSuits[Math.floor(Math.random() * vSuits.length)]
+        },
+        {
+          rank: sRank,
+          suit: vSuits[Math.floor(Math.random() * vSuits.length)]
+        }
+      ];
+    }
+
+    function GenerateHardHand() {
+      let vHand = [RandomCard(), RandomCard()];
+
+      while (IsSoftHand(vHand) || IsPair(vHand) || HandTotal(vHand) > 21 || HandTotal(vHand) < 8) {
+        vHand = [RandomCard(), RandomCard()];
+      }
+
+      return vHand;
+    }
+
+    function RenderStrategyHands() {
+      document.getElementById("dealerCards").innerHTML =
+        vDealerHand.map(MakeCardHTML).join("");
+
+      document.getElementById("playerCards").innerHTML =
+        vPlayerHand.map(MakeCardHTML).join("");
+
+      document.getElementById("dealerTotal").textContent =
+        "Dealer up-card value: " + RankStrategyValue(vDealerHand[0]);
+
+      const nPlayerTotal = HandTotal(vPlayerHand);
+      const sType = IsPair(vPlayerHand) ? " pair" : IsSoftHand(vPlayerHand) ? " soft" : " hard";
+
+      document.getElementById("playerTotal").textContent =
+        "Player total: " + nPlayerTotal + sType;
+    }
+
+    function GetCorrectMove(vHand, oDealerCard) {
+      const nDealer = RankStrategyValue(oDealerCard);
+      const nTotal = HandTotal(vHand);
+
+      if (IsPair(vHand)) {
+        return GetPairMove(vHand, nDealer);
+      }
+
+      if (IsSoftHand(vHand) && vHand.length === 2) {
+        return GetSoftMove(nTotal, nDealer);
+      }
+
+      return GetHardMove(nTotal, nDealer);
+    }
+
+    function GetPairMove(vHand, nDealer) {
+      const nPair = RankStrategyValue(vHand[0]);
+
+      if (nPair === 11) return "P";
+      if (nPair === 10) return "S";
+
+      if (nPair === 9) {
+        if ([2, 3, 4, 5, 6, 8, 9].includes(nDealer)) return "P";
+        return "S";
+      }
+
+      if (nPair === 8) return "P";
+
+      if (nPair === 7) {
+        if ([2, 3, 4, 5, 6, 7].includes(nDealer)) return "P";
+        return "H";
+      }
+
+      if (nPair === 6) {
+        if ([2, 3, 4, 5, 6].includes(nDealer)) return "P";
+        return "H";
+      }
+
+      if (nPair === 5) {
+        if ([2, 3, 4, 5, 6, 7, 8, 9].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      if (nPair === 4) {
+        if ([5, 6].includes(nDealer)) return "P";
+        return "H";
+      }
+
+      if (nPair === 3) {
+        if ([2, 3, 4, 5, 6, 7].includes(nDealer)) return "P";
+        return "H";
+      }
+
+      if (nPair === 2) {
+        if ([2, 3, 4, 5, 6, 7].includes(nDealer)) return "P";
+        return "H";
+      }
+
+      return "H";
+    }
+
+    function GetSoftMove(nTotal, nDealer) {
+      if (nTotal >= 20) return "S";
+
+      if (nTotal === 19) {
+        if (nDealer === 6) return "D";
+        return "S";
+      }
+
+      if (nTotal === 18) {
+        if ([2, 3, 4, 5, 6].includes(nDealer)) return "D";
+        if ([7, 8].includes(nDealer)) return "S";
+        return "H";
+      }
+
+      if (nTotal === 17) {
+        if ([3, 4, 5, 6].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      if (nTotal === 16 || nTotal === 15) {
+        if ([4, 5, 6].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      if (nTotal === 14 || nTotal === 13) {
+        if ([5, 6].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      return "H";
+    }
+
+    function GetHardMove(nTotal, nDealer) {
+      if (nTotal >= 17) return "S";
+
+      if (nTotal >= 13 && nTotal <= 16) {
+        if ([2, 3, 4, 5, 6].includes(nDealer)) return "S";
+        return "H";
+      }
+
+      if (nTotal === 12) {
+        if ([4, 5, 6].includes(nDealer)) return "S";
+        return "H";
+      }
+
+      if (nTotal === 11) return "D";
+
+      if (nTotal === 10) {
+        if ([2, 3, 4, 5, 6, 7, 8, 9].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      if (nTotal === 9) {
+        if ([3, 4, 5, 6].includes(nDealer)) return "D";
+        return "H";
+      }
+
+      return "H";
+    }
+
+    function MoveName(sMove) {
+      if (sMove === "H") return "Hit";
+      if (sMove === "S") return "Stand";
+      if (sMove === "D") return "Double";
+      if (sMove === "P") return "Split";
+
+      return sMove;
+    }
+
+    function CheckStrategyAnswer(sChoice) {
+      if (bStrategyAnswered) {
+        return;
+      }
+
+      bStrategyAnswered = true;
+
+      const oResult = document.getElementById("strategyResult");
+
+      if (sChoice === sCorrectMove) {
+        nStrategyCorrect++;
+        oResult.textContent = "Correct: " + MoveName(sCorrectMove);
+        oResult.className = "result correct";
+      } else {
+        nStrategyWrong++;
+        oResult.textContent = "Wrong. Correct move: " + MoveName(sCorrectMove);
+        oResult.className = "result wrong";
+      }
+
+      UpdateStrategyStats();
+    }
+
+    function UpdateStrategyStats() {
+      const nTotal = nStrategyCorrect + nStrategyWrong;
+      const nAccuracy = nTotal === 0 ? 0 : Math.round((nStrategyCorrect / nTotal) * 100);
+
+      document.getElementById("strategyCorrect").textContent = nStrategyCorrect;
+      document.getElementById("strategyWrong").textContent = nStrategyWrong;
+      document.getElementById("strategyAccuracy").textContent = nAccuracy + "%";
+    }
+
+    function StartInfiniteCount() {
+      if (bInfiniteRunning) {
+        return;
+      }
+
+      ResetInfiniteCount();
+
+      bInfiniteRunning = true;
+      nInfiniteTargetCards = Number(document.getElementById("infiniteCardAmount").value);
+
+      if (nInfiniteTargetCards < 1) {
+        nInfiniteTargetCards = 1;
+      }
+
+      DealInfiniteCard();
+    }
+
+    function DealInfiniteCard() {
+      const nSpeed = Number(document.getElementById("infiniteSpeed").value);
+
+      if (nInfiniteCardsDealt >= nInfiniteTargetCards) {
+        bInfiniteRunning = false;
+        document.getElementById("infiniteResult").textContent = "Done. Enter the final running count.";
+        return;
+      }
+
+      const oCard = RandomCard();
+      nInfiniteRunningCount += CountValue(oCard);
+      nInfiniteCardsDealt++;
+
+      vInfiniteRecentCards.unshift(oCard);
+
+      if (vInfiniteRecentCards.length > 10) {
+        vInfiniteRecentCards.pop();
+      }
+
+      document.getElementById("infiniteCurrentCard").innerHTML = MakeCardHTML(oCard);
+      document.getElementById("infiniteRecentCards").innerHTML =
+        vInfiniteRecentCards.map(MakeCardHTML).join("");
+
+      document.getElementById("infiniteCardsDealt").textContent = nInfiniteCardsDealt;
+
+      setTimeout(DealInfiniteCard, nSpeed);
+    }
+
+    function CheckInfiniteCount() {
+      const nGuess = Number(document.getElementById("infiniteGuess").value);
+      const oResult = document.getElementById("infiniteResult");
+
+      if (nGuess === nInfiniteRunningCount) {
+        oResult.textContent = "Correct. Running count: " + nInfiniteRunningCount;
+        oResult.className = "result correct";
+      } else {
+        oResult.textContent = "Wrong. Running count was: " + nInfiniteRunningCount;
+        oResult.className = "result wrong";
+      }
+    }
+
+    function ResetInfiniteCount() {
+      bInfiniteRunning = false;
+      nInfiniteRunningCount = 0;
+      nInfiniteCardsDealt = 0;
+      vInfiniteRecentCards = [];
+
+      document.getElementById("infiniteCurrentCard").innerHTML = "";
+      document.getElementById("infiniteRecentCards").innerHTML = "";
+      document.getElementById("infiniteCardsDealt").textContent = "0";
+      document.getElementById("infiniteGuess").value = "";
+      document.getElementById("infiniteResult").textContent = "";
+      document.getElementById("infiniteResult").className = "result";
+    }
+
+    function StartCountingBlackjack() {
+      ResetCountingShoe();
+      ShowScreen("countingBlackjackScreen");
+    }
+
+    function ResetCountingShoe() {
+      vCountingShoe = CreateFullShoe(8);
+      nCountingRunningCount = 0;
+      nCountingRounds = 0;
+
+      document.getElementById("cardsRemaining").textContent = vCountingShoe.length;
+      document.getElementById("countRounds").textContent = "0";
+      document.getElementById("countDealerCards").innerHTML = "";
+      document.getElementById("countPlayerCards").innerHTML = "";
+      document.getElementById("countQuestionBox").style.display = "none";
+      document.getElementById("countingPlayResult").textContent = "New 8-deck shoe started.";
+      document.getElementById("countingPlayResult").className = "result";
+    }
+
+    function DealCountingRound() {
+      document.getElementById("countingPlayResult").textContent = "";
+      document.getElementById("countQuestionBox").style.display = "none";
+
+      if (vCountingShoe.length < 20) {
+        ResetCountingShoe();
+      }
+
+      let vDealer = [];
+      let vPlayer = [];
+
+      const vRoundCards = [
+        { hand: vPlayer, card: DrawFromShoe() },
+        { hand: vDealer, card: DrawFromShoe() },
+        { hand: vPlayer, card: DrawFromShoe() },
+        { hand: vDealer, card: DrawFromShoe() }
+      ];
+
+      let iCardIndex = 0;
+      const nSpeed = Number(document.getElementById("countingPlaySpeed").value);
+
+      document.getElementById("countDealerCards").innerHTML = "";
+      document.getElementById("countPlayerCards").innerHTML = "";
+
+      function DealNextVisibleCard() {
+        if (iCardIndex >= vRoundCards.length) {
+          nCountingRounds++;
+          document.getElementById("countRounds").textContent = nCountingRounds;
+          document.getElementById("cardsRemaining").textContent = vCountingShoe.length;
+
+          if (Math.random() < 0.35) {
+            AskRunningCount();
+          }
+
+          return;
+        }
+
+        const oDeal = vRoundCards[iCardIndex];
+        oDeal.hand.push(oDeal.card);
+        nCountingRunningCount += CountValue(oDeal.card);
+
+        document.getElementById("countDealerCards").innerHTML = vDealer.map(MakeCardHTML).join("");
+        document.getElementById("countPlayerCards").innerHTML = vPlayer.map(MakeCardHTML).join("");
+
+        iCardIndex++;
+
+        setTimeout(DealNextVisibleCard, nSpeed);
+      }
+
+      DealNextVisibleCard();
+    }
+
+    function AskRunningCount() {
+      document.getElementById("countQuestionBox").style.display = "block";
+      document.getElementById("runningCountGuess").value = "";
+      document.getElementById("countingPlayResult").textContent = "Count check.";
+      document.getElementById("countingPlayResult").className = "result";
+    }
+
+    function CheckRunningCount() {
+      const nGuess = Number(document.getElementById("runningCountGuess").value);
+      const oResult = document.getElementById("countingPlayResult");
+
+      if (nGuess === nCountingRunningCount) {
+        nCountCorrect++;
+        oResult.textContent = "Correct. Running count: " + nCountingRunningCount;
+        oResult.className = "result correct";
+      } else {
+        nCountWrong++;
+        oResult.textContent = "Wrong. Running count was: " + nCountingRunningCount;
+        oResult.className = "result wrong";
+      }
+
+      document.getElementById("countCorrect").textContent = nCountCorrect;
+      document.getElementById("countWrong").textContent = nCountWrong;
+      document.getElementById("countQuestionBox").style.display = "none";
+    }
+
+    function StartBetSizingShoe() {
+      nBetDeckAmount = Number(document.getElementById("betDeckAmount").value);
+      vBetShoe = CreateFullShoe(nBetDeckAmount);
+      nBetRunningCount = 0;
+
+      document.getElementById("betDealerCards").innerHTML = "";
+      document.getElementById("betPlayerCards").innerHTML = "";
+      document.getElementById("betSizingResult").textContent = "New shoe started.";
+      document.getElementById("betSizingResult").className = "result";
+      document.getElementById("trueCountBox").style.display = "none";
+
+      UpdateBetShoeDisplay();
+    }
+
+    function DrawFromBetShoe() {
+      if (vBetShoe.length === 0) {
+        StartBetSizingShoe();
+      }
+
+      return vBetShoe.pop();
+    }
+
+    function DealBetSizingRound() {
+      if (vBetShoe.length < 20) {
+        StartBetSizingShoe();
+      }
+
+      document.getElementById("betDealerCards").innerHTML = "";
+      document.getElementById("betPlayerCards").innerHTML = "";
+      document.getElementById("betSizingResult").textContent = "";
+      document.getElementById("betSizingResult").className = "result";
+      document.getElementById("trueCountBox").style.display = "none";
+
+      let vDealer = [];
+      let vPlayer = [];
+
+      const vRoundCards = [
+        { hand: vPlayer, card: DrawFromBetShoe() },
+        { hand: vDealer, card: DrawFromBetShoe() },
+        { hand: vPlayer, card: DrawFromBetShoe() },
+        { hand: vDealer, card: DrawFromBetShoe() }
+      ];
+
+      let iCardIndex = 0;
+      const nSpeed = Number(document.getElementById("betSpeed").value);
+
+      function DealNextBetCard() {
+        if (iCardIndex >= vRoundCards.length) {
+          UpdateBetShoeDisplay();
+          return;
+        }
+
+        const oDeal = vRoundCards[iCardIndex];
+
+        oDeal.hand.push(oDeal.card);
+        nBetRunningCount += CountValue(oDeal.card);
+
+        document.getElementById("betDealerCards").innerHTML =
+          vDealer.map(MakeCardHTML).join("");
+
+        document.getElementById("betPlayerCards").innerHTML =
+          vPlayer.map(MakeCardHTML).join("");
+
+        iCardIndex++;
+
+        setTimeout(DealNextBetCard, nSpeed);
+      }
+
+      DealNextBetCard();
+    }
+
+    function GetBetDecksRemaining() {
+      return vBetShoe.length / 52;
+    }
+
+    function GetBetTrueCount() {
+      const nDecksRemaining = GetBetDecksRemaining();
+
+      if (nDecksRemaining <= 0) {
+        return 0;
+      }
+
+      return nBetRunningCount / nDecksRemaining;
+    }
+
+    function UpdateBetShoeDisplay() {
+      const nTotalCards = nBetDeckAmount * 52;
+      const nCardsRemaining = vBetShoe.length;
+      const nPercentRemaining = (nCardsRemaining / nTotalCards) * 100;
+      const nDecksRemaining = GetBetDecksRemaining();
+
+      document.getElementById("betRunningCount").textContent = nBetRunningCount;
+      document.getElementById("betCardsRemaining").textContent = nCardsRemaining;
+      document.getElementById("betDecksRemaining").textContent = nDecksRemaining.toFixed(2);
+      document.getElementById("betShoeFill").style.height = nPercentRemaining + "%";
+    }
+
+    function AskBetTrueCount() {
+      document.getElementById("trueCountBox").style.display = "block";
+      document.getElementById("trueCountGuess").value = "";
+      document.getElementById("betSizingResult").textContent = "Enter the true count.";
+      document.getElementById("betSizingResult").className = "result";
+    }
+
+    function CheckBetTrueCount() {
+      const nGuess = Number(document.getElementById("trueCountGuess").value);
+      const nActualTrueCount = GetBetTrueCount();
+      const nDifference = Math.abs(nGuess - nActualTrueCount);
+
+      const oResult = document.getElementById("betSizingResult");
+
+      if (nDifference <= 0.25) {
+        oResult.textContent =
+          "Correct. Actual true count: " + nActualTrueCount.toFixed(2) +
+          ". Recommended bet: " + GetRecommendedBet(nActualTrueCount);
+        oResult.className = "result correct";
+      } else {
+        oResult.textContent =
+          "Wrong. Actual true count: " + nActualTrueCount.toFixed(2) +
+          ". Recommended bet: " + GetRecommendedBet(nActualTrueCount);
+        oResult.className = "result wrong";
+      }
+
+      document.getElementById("trueCountBox").style.display = "none";
+    }
+
+    function GetRecommendedBet(nTrueCount) {
+      if (nTrueCount < 1) {
+        return "1 unit / minimum bet";
+      }
+
+      if (nTrueCount < 2) {
+        return "2 units";
+      }
+
+      if (nTrueCount < 3) {
+        return "4 units";
+      }
+
+      if (nTrueCount < 4) {
+        return "6 units";
+      }
+
+      return "8+ units";
+    }
+
+    StartBetSizingShoe();
+  </script>
+</body>
+</html>
